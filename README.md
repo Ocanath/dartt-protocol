@@ -2,7 +2,7 @@
 
 ## Introduction
 
-DARTT is a fast, simple memory mapped serial communication protocol designed for communication with low-level systems. Its primary intended use case for robotics (sensors, motor controllers), but is useful as a general-purpose protocol for any simple communication network with a controller-peripheral structure. 
+DARTT is a fast, memory mapped serial communication protocol designed for communication with low-level systems. Its primary intended use case for robotics (sensors, motor controllers), but is useful as a general-purpose protocol for any simple communication network with a controller-peripheral structure. 
 
 DARTT has the following key advantages:
 
