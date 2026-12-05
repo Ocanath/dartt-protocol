@@ -176,3 +176,17 @@ misc_address = 0xFF - motor_address
 
 Multi-byte message framing using DARTT over raw asynchronous serial connections (i.e. RS485, etc.) should be done using Consistent Overhead Byte Stuffing ([COBS](https://en.wikipedia.org/wiki/Consistent_Overhead_Byte_Stuffing)). Other framing techniques such as [HDLC byte stuffing](https://en.wikipedia.org/wiki/High-Level_Data_Link_Control) are discouraged due to less predictable overhead. IDLE line detection can be a practical alternative with ~1byte lower overhead than <254 byte COBS frames, but requires systems with peripheral/hardware support to detect it. It is therefore not recommended for interoperability reasons.
 
+
+## MODBUS-RTU Compatibility Layer
+
+`dartt_modbus.h` provides an optional compatibility layer that maps complete, already framed MODBUS-RTU requests onto virtual DARTT payload layer messages, which are serviced by the normal DARTT parser. Like the rest of DARTT it is agnostic to framing (idle gap detection, COBS, etc) - the transport hands it a whole frame. The MODBUS and DARTT CRC16 are the same algorithm, so no CRC translation is needed.
+
+Register `r` maps to byte offset `r*2` of the DARTT memory block. MODBUS registers are big-endian on the wire, so the layer byte swaps each register in both directions. Because DARTT indexes are 32-bit aligned, only **even** start registers are supported.
+
+| MODBUS function | DARTT message |
+|-----------------|---------------|
+| `0x03`/`0x04` read registers | read, `index = start/2`, `num_bytes = count*2` |
+| `0x06` write single register | write, 2 bytes |
+| `0x10` write multiple registers | write |
+
+Write requests are acknowledged with the MODBUS echo reply (synthesized by the layer, since DARTT writes have no reply). Broadcast (address 0) writes are serviced but not replied to. DARTT errors map to MODBUS exceptions: out of bounds or odd start register to `0x02`, bad length/count to `0x03`, unsupported function to `0x01`. Coils (`0x01`, `0x02`, `0x05`, `0x0F`) and other function codes are not supported.

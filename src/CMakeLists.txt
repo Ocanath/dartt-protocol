@@ -4,6 +4,7 @@ cmake_minimum_required(VERSION 3.10)
 add_library(dartt_protocol
     dartt.c
 	dartt_sync.c
+	dartt_modbus.c
 )
 
 # Create dartt_checksum library
