@@ -179,6 +179,14 @@ Multi-byte message framing using DARTT over raw asynchronous serial connections 
 
 ## MODBUS-RTU Compatibility Layer
 
+*CAUTION:* The MODBUS-RTU compatibility layer has not yet been human-verified. The following files as of this commit were fully vibe coded:
+
+- dartt_modbus.c
+- dartt_modbus.h
+- test_modbus.c
+
+Exercise caution when using this functionality.
+
 `dartt_modbus.h` provides an optional compatibility layer that maps complete, already framed MODBUS-RTU requests onto virtual DARTT payload layer messages, which are serviced by the normal DARTT parser. Like the rest of DARTT it is agnostic to framing (idle gap detection, COBS, etc) - the transport hands it a whole frame. The MODBUS and DARTT CRC16 are the same algorithm, so no CRC translation is needed.
 
 Register `r` maps to byte offset `r*2` of the DARTT memory block. MODBUS registers are big-endian on the wire, so the layer byte swaps each register in both directions. Because DARTT indexes are 32-bit aligned, only **even** start registers are supported.
